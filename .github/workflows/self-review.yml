@@ -1,0 +1,27 @@
+name: claude-review
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('Manual review of pull request #{0}', inputs.pr) || '' }}"
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to review at its current head
+        required: true
+        type: number
+
+permissions: {}
+
+jobs:
+  review:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/review.yml
+    with:
+      runner: ubuntu-24.04
+      marker: review-agent
+      pr: ${{ format('{0}', inputs.pr) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
